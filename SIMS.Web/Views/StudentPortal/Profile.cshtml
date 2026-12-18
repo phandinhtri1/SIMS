@@ -1,0 +1,47 @@
+@model SIMS.Application.DTOs.MyProfileDto
+
+@{
+    ViewData["Title"] = "My Profile";
+    var initials = string.IsNullOrWhiteSpace(Model.FullName)
+        ? "ST"
+        : string.Concat(Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Profile</h1>
+        <p class="page-subtitle">Your personal academic identity and department information</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-xl-4">
+        <div class="saas-card text-center p-4 h-100">
+            <div class="avatar-circle mx-auto mb-3" style="width: 84px; height: 84px; font-size: 1.7rem;">@initials</div>
+            <h4 class="fw-bold mb-1">@Model.FullName</h4>
+            <p class="text-muted small mb-3"><i class="bi bi-mortarboard-fill text-primary me-1"></i>Undergraduate Student</p>
+            <div>
+                <span class="code-pill me-1">@Model.StudentId</span>
+                <span class="dept-pill">@Model.DepartmentName</span>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-8">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-info-circle text-primary me-2"></i>Personal Information</h5>
+            </div>
+            <div class="saas-card-body vstack gap-3">
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Full Name</div><div class="col-sm-8 fw-bold">@Model.FullName</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Email (Account)</div><div class="col-sm-8">@Model.Email</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Department</div><div class="col-sm-8"><span class="dept-pill">@Model.DepartmentName</span></div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Date of Birth</div><div class="col-sm-8">@Model.DateOfBirth.ToString("MMM dd, yyyy")</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Address</div><div class="col-sm-8">@Model.Address</div></div>
+            </div>
+        </div>
+    </div>
+</div>

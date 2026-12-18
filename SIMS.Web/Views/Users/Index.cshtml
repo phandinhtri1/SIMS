@@ -1,0 +1,225 @@
+@model SIMS.Application.DTOs.UserManagementIndexDto
+
+@{
+    ViewData["Title"] = "User Accounts";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "";
+    var currentUserId = ViewBag.CurrentUserId as string ?? "";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Account Management</h1>
+        <p class="page-subtitle">Manage system login accounts, roles, access status, and password resets</p>
+    </div>
+    <a asp-action="Create" class="btn btn-gradient-primary">
+        <i class="bi bi-person-plus-fill me-1"></i> Create User Account
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Summary KPI Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="saas-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Total Accounts</div>
+                <div class="fs-3 fw-bold text-dark">@Model.TotalUsers</div>
+            </div>
+            <div class="rounded-3 bg-primary-subtle text-primary p-3"><i class="bi bi-people-fill fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="saas-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Active Accounts</div>
+                <div class="fs-3 fw-bold text-success">@Model.ActiveUsers</div>
+            </div>
+            <div class="rounded-3 bg-success-subtle text-success p-3"><i class="bi bi-shield-check fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="saas-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Administrators</div>
+                <div class="fs-3 fw-bold" style="color: var(--purple);">@Model.AdminCount</div>
+            </div>
+            <div class="rounded-3 p-3" style="background: #f3e8ff; color: var(--purple);"><i class="bi bi-person-lock fs-4"></i></div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="saas-card p-3 h-100 d-flex align-items-center justify-content-between">
+            <div>
+                <div class="text-muted small fw-semibold">Faculty / Students</div>
+                <div class="fs-3 fw-bold" style="color: var(--teal);">@Model.FacultyCount / @Model.StudentCount</div>
+            </div>
+            <div class="rounded-3 p-3" style="background: #ccfbf1; color: var(--teal);"><i class="bi bi-mortarboard-fill fs-4"></i></div>
+        </div>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="saas-card mb-4">
+    <div class="saas-card-body py-3">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label">Search Accounts</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control border-start-0" placeholder="Search by name, email, or username..." />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-select" asp-items="ViewBag.Roles">
+                    <option value="">All Roles</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="Active" selected="@(selectedStatus == "Active")">Active</option>
+                    <option value="Inactive" selected="@(selectedStatus == "Inactive")">Inactive</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-gradient-primary flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+                <a asp-action="Index" class="btn btn-light border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Accounts Table -->
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0">Accounts Directory (@Model.Users.Count)</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table saas-table align-middle">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Email Verified</th>
+                    <th>Created</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Users.Any())
+                {
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-5">No user accounts matched your filter criteria.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var user in Model.Users)
+                    {
+                        var initials = string.IsNullOrWhiteSpace(user.FullName)
+                            ? user.Email.Substring(0, Math.Min(2, user.Email.Length)).ToUpperInvariant()
+                            : string.Concat(user.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+
+                        var roleBadgeStyle = user.PrimaryRole switch
+                        {
+                            "Administrator" => "background: #f3e8ff; color: #6d28d9;",
+                            "Faculty" => "background: #ccfbf1; color: #0f766e;",
+                            _ => "background: #dbeafe; color: #1d4ed8;"
+                        };
+
+                        var isSelf = user.Id == currentUserId;
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="avatar-circle avatar-circle-sm">@initials</span>
+                                    <div>
+                                        <div class="fw-bold text-dark">
+                                            @(string.IsNullOrWhiteSpace(user.FullName) ? user.UserName : user.FullName)
+                                            @if (isSelf)
+                                            {
+                                                <span class="badge bg-secondary-subtle text-secondary ms-1">You</span>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@user.Email</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3 py-2 fw-semibold" style="@roleBadgeStyle">@user.PrimaryRole</span>
+                            </td>
+                            <td>
+                                @if (user.IsActive)
+                                {
+                                    <span class="status-badge status-active">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-pending">Inactive</span>
+                                }
+                            </td>
+                            <td>
+                                @if (user.EmailConfirmed)
+                                {
+                                    <span class="text-success small fw-semibold"><i class="bi bi-patch-check-fill me-1"></i>Verified</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small"><i class="bi bi-clock me-1"></i>Pending</span>
+                                }
+                            </td>
+                            <td class="text-muted small">@user.CreatedAt.ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@user.Id" class="btn btn-sm btn-light border" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-outline-primary" title="Edit Account & Role">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <a asp-action="ResetPassword" asp-route-id="@user.Id" class="btn btn-sm btn-outline-secondary" title="Reset Password">
+                                        <i class="bi bi-key"></i>
+                                    </a>
+                                    @if (!isSelf)
+                                    {
+                                        <form asp-action="ToggleStatus" asp-route-id="@user.Id" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm @(user.IsActive ? "btn-outline-warning" : "btn-outline-success")"
+                                                    title="@(user.IsActive ? "Deactivate Account" : "Activate Account")">
+                                                <i class="bi @(user.IsActive ? "bi-pause-circle" : "bi-play-circle")"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-action="Delete" asp-route-id="@user.Id" method="post" class="d-inline js-delete-form"
+                                              data-confirm-message="Are you sure you want to permanently delete user account '@user.Email'?">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Account">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

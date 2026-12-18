@@ -1,0 +1,157 @@
+@model SIMS.Application.DTOs.GlobalSearchResultDto
+
+@{
+    ViewData["Title"] = "Search Results";
+    var totalResults = Model.Students.Count + Model.Courses.Count + Model.Faculties.Count;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Search Results</h1>
+        <p class="page-subtitle">
+            @if (string.IsNullOrWhiteSpace(Model.Query))
+            {
+                <span>Showing all indexed records (@totalResults total)</span>
+            }
+            else
+            {
+                <span>Found <strong>@totalResults</strong> matches for "<strong>@Model.Query</strong>"</span>
+            }
+        </p>
+    </div>
+    <a href="/" class="btn btn-light border"><i class="bi bi-arrow-left me-1"></i> Back to Dashboard</a>
+</div>
+
+<div class="row g-4">
+    <!-- Students Results -->
+    <div class="col-12">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-2"></i>Students (@Model.Students.Count)</h5>
+                <a href="/Students?searchTerm=@Uri.EscapeDataString(Model.Query)" class="btn btn-sm btn-outline-primary">Open Students</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Students.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No matching students found.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var s in Model.Students)
+                            {
+                                <tr>
+                                    <td><span class="code-pill">@s.StudentId</span></td>
+                                    <td class="fw-semibold">@s.FullName</td>
+                                    <td class="text-muted">@s.Email</td>
+                                    <td><span class="dept-pill">@s.DepartmentName</span></td>
+                                    <td class="text-end">
+                                        <a href="/Students/Details/@s.Id" class="btn btn-sm btn-light border">View Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Results -->
+    <div class="col-12">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-journal-bookmark-fill text-info me-2"></i>Courses (@Model.Courses.Count)</h5>
+                <a href="/Courses?searchTerm=@Uri.EscapeDataString(Model.Query)" class="btn btn-sm btn-outline-primary">Open Courses</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Title</th>
+                            <th>Department</th>
+                            <th>Faculty</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Courses.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No matching courses found.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var c in Model.Courses)
+                            {
+                                <tr>
+                                    <td><span class="code-pill">@c.Code</span></td>
+                                    <td class="fw-semibold">@c.Title</td>
+                                    <td><span class="dept-pill">@c.DepartmentName</span></td>
+                                    <td class="text-muted">@c.AssignedFacultyName</td>
+                                    <td class="text-end">
+                                        <a href="/Courses/Details/@c.Id" class="btn btn-sm btn-light border">View Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Faculties Results -->
+    <div class="col-12">
+        <div class="saas-card">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-person-workspace text-teal me-2"></i>Faculties (@Model.Faculties.Count)</h5>
+                <a href="/Faculties?searchTerm=@Uri.EscapeDataString(Model.Query)" class="btn btn-sm btn-outline-primary">Open Faculties</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Faculty ID</th>
+                            <th>Name</th>
+                            <th>Department</th>
+                            <th>Description</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Faculties.Any())
+                        {
+                            <tr><td colspan="5" class="text-center text-muted py-4">No matching faculties found.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var f in Model.Faculties)
+                            {
+                                <tr>
+                                    <td><span class="code-pill">@f.FacultyId</span></td>
+                                    <td class="fw-semibold">@f.FullName</td>
+                                    <td><span class="dept-pill">@f.DepartmentName</span></td>
+                                    <td class="text-muted small">@f.Description</td>
+                                    <td class="text-end">
+                                        <a href="/Faculties/Details/@f.Id" class="btn btn-sm btn-light border">View Details</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

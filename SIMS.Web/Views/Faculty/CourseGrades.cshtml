@@ -1,0 +1,74 @@
+@model IEnumerable<SIMS.Application.DTOs.CourseGradeDto>
+
+@{
+    ViewData["Title"] = "Enter Grades: " + ViewBag.CourseCode;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Enter Grades: @ViewBag.CourseCode</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a asp-action="Index">Assigned Courses</a></li>
+                <li class="breadcrumb-item active">@ViewBag.CourseTitle</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-action="Index" class="btn btn-light border">Back to Courses</a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0">Students in @ViewBag.CourseCode (@Model.Count())</h5>
+    </div>
+    <form asp-action="SaveGrades" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="courseId" value="@ViewBag.CourseId" />
+        <div class="table-responsive">
+            <table class="table saas-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th style="width: 220px;">Final Grade (0–10)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{ int index = 0; }
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td><span class="code-pill">@item.StudentCode</span></td>
+                            <td class="fw-bold">@item.StudentName</td>
+                            <td>
+                                <input type="hidden" name="updates[@index].EnrollmentId" value="@item.EnrollmentId" />
+                                <input type="number" step="0.1" min="0" max="10" name="updates[@index].Grade" value="@item.Grade" class="form-control" placeholder="Enter grade..." />
+                            </td>
+                        </tr>
+                        index++;
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="saas-card-body border-top d-flex justify-content-end">
+            <button type="submit" class="btn btn-gradient-teal px-4">
+                <i class="bi bi-save me-1"></i> Save Grades
+            </button>
+        </div>
+    </form>
+</div>

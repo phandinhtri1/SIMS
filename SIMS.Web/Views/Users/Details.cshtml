@@ -1,0 +1,84 @@
+@model SIMS.Application.DTOs.UserAccountDto
+
+@{
+    ViewData["Title"] = "Account Details";
+    var initials = string.IsNullOrWhiteSpace(Model.FullName)
+        ? Model.Email.Substring(0, Math.Min(2, Model.Email.Length)).ToUpperInvariant()
+        : string.Concat(Model.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    var isSelf = Model.Id == (ViewBag.CurrentUserId as string ?? "");
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">User Account Details</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">User Accounts</a></li>
+                <li class="breadcrumb-item active">@Model.Email</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-gradient-primary">
+            <i class="bi bi-pencil me-1"></i> Edit Account
+        </a>
+        <a asp-action="ResetPassword" asp-route-id="@Model.Id" class="btn btn-light border">
+            <i class="bi bi-key me-1"></i> Reset Password
+        </a>
+        <a asp-action="Index" class="btn btn-light border">Back to List</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="saas-card text-center p-4 h-100">
+            <div class="avatar-circle mx-auto mb-3" style="width: 78px; height: 78px; font-size: 1.65rem;">@initials</div>
+            <h4 class="fw-bold mb-1">@(string.IsNullOrWhiteSpace(Model.FullName) ? Model.UserName : Model.FullName)</h4>
+            <p class="text-muted small mb-3">@Model.Email</p>
+            <div class="d-flex justify-content-center gap-2 mb-3">
+                <span class="code-pill">@Model.PrimaryRole</span>
+                @if (Model.IsActive)
+                {
+                    <span class="status-badge status-active">Active</span>
+                }
+                else
+                {
+                    <span class="status-badge status-pending">Inactive</span>
+                }
+            </div>
+            @if (!isSelf)
+            {
+                <hr />
+                <form asp-action="ToggleStatus" asp-route-id="@Model.Id" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-sm w-100 @(Model.IsActive ? "btn-outline-warning" : "btn-outline-success")">
+                        <i class="bi @(Model.IsActive ? "bi-pause-circle" : "bi-play-circle") me-1"></i>
+                        @(Model.IsActive ? "Deactivate Account" : "Activate Account")
+                    </button>
+                </form>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0"><i class="bi bi-shield-lock text-primary me-2"></i>Account &amp; Security Metadata</h5>
+            </div>
+            <div class="saas-card-body vstack gap-3">
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Full Name</div><div class="col-sm-8 fw-bold">@Model.FullName</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Email / Username</div><div class="col-sm-8">@Model.Email</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Assigned Role(s)</div><div class="col-sm-8">@string.Join(", ", Model.Roles)</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Phone Number</div><div class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.PhoneNumber) ? "Not provided" : Model.PhoneNumber)</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Email Verified</div><div class="col-sm-8">@(Model.EmailConfirmed ? "Yes" : "No")</div></div>
+                <hr class="my-0" />
+                <div class="row"><div class="col-sm-4 fw-semibold text-muted">Created At</div><div class="col-sm-8">@Model.CreatedAt.ToString("MMM dd, yyyy HH:mm") UTC</div></div>
+            </div>
+        </div>
+    </div>
+</div>

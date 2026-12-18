@@ -1,0 +1,106 @@
+@model IEnumerable<SIMS.Application.DTOs.MyGradeDto>
+
+@{
+    ViewData["Title"] = "My Grades";
+    var graded = Model.Where(g => g.Grade.HasValue).ToList();
+    var earnedCredits = Model.Where(g => g.Grade >= 5.0).Sum(g => g.Credits);
+    var gpa = graded.Any() ? Math.Round(graded.Average(g => g.Grade!.Value), 2).ToString("0.00") : "N/A";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">My Grades &amp; Academic Results</h1>
+        <p class="page-subtitle">Track earned credits, cumulative GPA, and course status</p>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6 col-xl-4">
+        <div class="stat-card stat-card-blue">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Earned Credits</div>
+                    <div class="stat-card-value">@earnedCredits</div>
+                    <small class="opacity-75">Passed courses (Grade &ge; 5.0)</small>
+                </div>
+                <div class="stat-card-icon"><i class="bi bi-journal-check"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <div class="stat-card stat-card-teal">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Cumulative GPA</div>
+                    <div class="stat-card-value">@gpa</div>
+                    <small class="opacity-75">Across @graded.Count graded courses</small>
+                </div>
+                <div class="stat-card-icon"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0"><i class="bi bi-list-columns-reverse text-primary me-2"></i>Detailed Grade Report</h5>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="saas-card-body">
+            <div class="alert alert-info border-0 rounded-3 mb-0">You have no academic records in the system yet.</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table saas-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Semester</th>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Credits</th>
+                        <th>Final Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-muted">@item.SemesterName</td>
+                            <td><span class="code-pill">@item.CourseCode</span></td>
+                            <td class="fw-bold">@item.CourseTitle</td>
+                            <td>@item.Credits</td>
+                            <td>
+                                @if (item.Grade.HasValue)
+                                {
+                                    <span class="fw-bold text-primary">@item.Grade.Value.ToString("0.0")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted fst-italic">Not Graded</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!item.Grade.HasValue)
+                                {
+                                    <span class="status-badge status-pending">In Progress</span>
+                                }
+                                else if (item.Grade >= 5.0)
+                                {
+                                    <span class="status-badge status-active">Passed</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-1 fw-bold">Not Passed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,342 @@
+@model SIMS.Application.DTOs.DashboardViewModelDto
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var deptLabels = JsonSerializer.Serialize(Model.StudentsByDepartment.Select(d => d.DepartmentName));
+    var deptCounts = JsonSerializer.Serialize(Model.StudentsByDepartment.Select(d => d.StudentCount));
+    var deptPercentages = JsonSerializer.Serialize(Model.StudentsByDepartment.Select(d => d.Percentage));
+    var chartColors = new[] { "#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899" };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard Overview</h1>
+        <p class="page-subtitle">Welcome back to the Student Information Management System</p>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-white text-dark border shadow-xs px-3 py-2 rounded-pill">
+            <i class="bi bi-calendar2-check text-primary me-1"></i>
+            Active Term: <strong class="ms-1">@Model.ActiveSemesterName</strong>
+        </span>
+    </div>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-xs border-0 mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-xs border-0 mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- 3 Gradient Statistic Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="stat-card stat-card-purple">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Students</div>
+                    <div class="stat-card-value">@Model.TotalStudents</div>
+                    <small class="opacity-75">Enrolled across @Model.StudentsByDepartment.Count departments</small>
+                </div>
+                <div class="stat-card-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+            </div>
+            <a class="stat-card-link" href="/Students">
+                <span>View Details</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card stat-card-blue">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Courses</div>
+                    <div class="stat-card-value">@Model.TotalCourses</div>
+                    <small class="opacity-75">Active academic curriculum</small>
+                </div>
+                <div class="stat-card-icon">
+                    <i class="fas fa-book-open"></i>
+                </div>
+            </div>
+            <a class="stat-card-link" href="/Courses">
+                <span>View Details</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card stat-card-teal">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Faculties</div>
+                    <div class="stat-card-value">@Model.TotalFaculties</div>
+                    <small class="opacity-75">Teaching &amp; academic staff</small>
+                </div>
+                <div class="stat-card-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+            </div>
+            <a class="stat-card-link" href="/Faculties">
+                <span>View Details</span>
+                <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard Content: Chart & Recent Enrollments -->
+<div class="row g-4 mb-4">
+    <!-- A. Students by Department -->
+    <div class="col-lg-5">
+        <div class="saas-card saas-card-hover h-100">
+            <div class="saas-card-header">
+                <div>
+                    <h5 class="fw-bold mb-0">Students by Department</h5>
+                    <small class="text-muted">Distribution &amp; enrollment share</small>
+                </div>
+                <a href="/Reports" class="btn btn-sm btn-light border">Analytics</a>
+            </div>
+            <div class="saas-card-body">
+                @if (!Model.StudentsByDepartment.Any())
+                {
+                    <div class="text-center text-muted py-5">No department data available.</div>
+                }
+                else
+                {
+                    <div style="height: 230px; position: relative;" class="mb-3">
+                        <canvas id="departmentChart"></canvas>
+                    </div>
+                    <div class="vstack gap-2 mt-3">
+                        @for (int i = 0; i < Model.StudentsByDepartment.Count; i++)
+                        {
+                            var dept = Model.StudentsByDepartment[i];
+                            var dotColor = chartColors[i % chartColors.Length];
+                            <div class="d-flex align-items-center justify-content-between px-2 py-1 rounded-3 bg-light">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span style="width: 10px; height: 10px; border-radius: 50%; background: @dotColor; display: inline-block;"></span>
+                                    <span class="fw-semibold small text-dark">@dept.DepartmentName</span>
+                                </div>
+                                <div class="small">
+                                    <span class="fw-bold text-dark">@dept.StudentCount</span>
+                                    <span class="text-muted ms-1">(@dept.Percentage%)</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- B. Recent Enrollments -->
+    <div class="col-lg-7">
+        <div class="saas-card saas-card-hover h-100">
+            <div class="saas-card-header">
+                <div>
+                    <h5 class="fw-bold mb-0">Recent Enrollments</h5>
+                    <small class="text-muted">Latest student course registrations</small>
+                </div>
+                <a href="/Enrollments" class="btn btn-sm btn-outline-primary">
+                    View All <i class="bi bi-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Student Name</th>
+                            <th>Course</th>
+                            <th>Enrollment Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.RecentEnrollments.Any())
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-5">No recent enrollments found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in Model.RecentEnrollments)
+                            {
+                                var statusClass = item.Status.ToLowerInvariant() switch
+                                {
+                                    "completed" => "status-completed",
+                                    "pending" => "status-pending",
+                                    _ => "status-active"
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold text-dark">@item.StudentName</div>
+                                        <small class="text-muted">@item.StudentCode</small>
+                                    </td>
+                                    <td>
+                                        <span class="code-pill me-1">@item.CourseCode</span>
+                                        <span class="text-secondary">@item.CourseTitle</span>
+                                    </td>
+                                    <td class="text-muted">@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                                    <td>
+                                        <span class="status-badge @statusClass">@item.Status</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 6. Add New Student Form -->
+<div class="saas-card" id="addStudentSection">
+    <div class="saas-card-header">
+        <div class="d-flex align-items-center gap-2">
+            <div class="rounded-3 bg-primary-subtle text-primary p-2 d-flex align-items-center justify-content-center">
+                <i class="bi bi-person-plus-fill fs-5"></i>
+            </div>
+            <div>
+                <h5 class="fw-bold mb-0">Add New Student</h5>
+                <small class="text-muted">Quickly register a student record and automatically provision their portal account</small>
+            </div>
+        </div>
+        @if (!User.IsInRole("Administrator"))
+        {
+            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-sm btn-gradient-primary">
+                <i class="bi bi-shield-lock me-1"></i> Sign in as Admin to Save
+            </a>
+        }
+    </div>
+    <div class="saas-card-body">
+        <form asp-controller="Home" asp-action="QuickAddStudent" method="post" id="quickAddStudentForm">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4 col-lg-2">
+                    <label asp-for="NewStudent.StudentId" class="form-label">Student ID <span class="text-danger">*</span></label>
+                    <input asp-for="NewStudent.StudentId" class="form-control" placeholder="e.g. SE12346" />
+                    <span asp-validation-for="NewStudent.StudentId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-8 col-lg-3">
+                    <label asp-for="NewStudent.FullName" class="form-label">Full Name <span class="text-danger">*</span></label>
+                    <input asp-for="NewStudent.FullName" class="form-control" placeholder="e.g. Alex Johnson" />
+                    <span asp-validation-for="NewStudent.FullName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4 col-lg-2">
+                    <label asp-for="NewStudent.Gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                    <select asp-for="NewStudent.Gender" class="form-select">
+                        <option value="">-- Select --</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="NewStudent.Gender" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4 col-lg-2">
+                    <label asp-for="NewStudent.DateOfBirth" class="form-label">Birth Date <span class="text-danger">*</span></label>
+                    <input asp-for="NewStudent.DateOfBirth" type="date" class="form-control" />
+                    <span asp-validation-for="NewStudent.DateOfBirth" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4 col-lg-3">
+                    <label asp-for="NewStudent.DepartmentId" class="form-label">Department <span class="text-danger">*</span></label>
+                    <select asp-for="NewStudent.DepartmentId" class="form-select" asp-items="ViewBag.Departments">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                    <span asp-validation-for="NewStudent.DepartmentId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-4 pt-2 border-top">
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+                    Creates student account <code>[studentid]@@sims.com</code> with default password <code>Sims@@[STUDENTID]1</code>.
+                </small>
+                <div class="d-flex gap-2">
+                    <button type="reset" class="btn btn-light border px-4" id="resetQuickStudentBtn">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> Reset
+                    </button>
+                    <button type="submit" class="btn btn-gradient-primary px-4">
+                        <i class="bi bi-check-lg me-1"></i> Save
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const chartEl = document.getElementById("departmentChart");
+            if (chartEl) {
+                const labels = @Html.Raw(deptLabels);
+                const counts = @Html.Raw(deptCounts);
+                const percentages = @Html.Raw(deptPercentages);
+
+                new Chart(chartEl.getContext("2d"), {
+                    type: "doughnut",
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: counts,
+                            backgroundColor: ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b", "#ec4899"],
+                            borderColor: "#ffffff",
+                            borderWidth: 3,
+                            hoverOffset: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: "68%",
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                backgroundColor: "#0f172a",
+                                padding: 12,
+                                cornerRadius: 10,
+                                callbacks: {
+                                    label: function (ctx) {
+                                        const idx = ctx.dataIndex;
+                                        return ` ${ctx.label}: ${ctx.raw} students (${percentages[idx]}%)`;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const resetBtn = document.getElementById("resetQuickStudentBtn");
+            if (resetBtn) {
+                resetBtn.addEventListener("click", function () {
+                    const form = document.getElementById("quickAddStudentForm");
+                    if (form) {
+                        form.querySelectorAll(".field-validation-error").forEach(el => el.textContent = "");
+                    }
+                });
+            }
+        });
+    </script>
+}

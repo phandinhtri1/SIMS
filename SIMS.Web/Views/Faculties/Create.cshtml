@@ -1,0 +1,90 @@
+@model SIMS.Application.DTOs.CreateFacultyDto
+
+@{
+    ViewData["Title"] = "Add New Faculty";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add New Faculty</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Faculties</a></li>
+                <li class="breadcrumb-item active">Create</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0"><i class="bi bi-person-workspace text-teal me-2"></i>Faculty Profile Information</h5>
+    </div>
+    <div class="saas-card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3 small"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="FacultyId" class="form-label">Faculty ID <span class="text-danger">*</span></label>
+                    <input asp-for="FacultyId" class="form-control" placeholder="e.g. F126" />
+                    <span asp-validation-for="FacultyId" class="text-danger small"></span>
+                    <div class="form-text">Account <code>[FacultyID]@@sims.com</code> is created automatically.</div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Title" class="form-label">Academic Title <span class="text-danger">*</span></label>
+                    <select asp-for="Title" class="form-select">
+                        <option value="Dr">Dr</option>
+                        <option value="Prof">Prof</option>
+                        <option value="Assoc. Prof">Assoc. Prof</option>
+                        <option value="MSc">MSc</option>
+                        <option value="Lecturer">Lecturer</option>
+                    </select>
+                    <span asp-validation-for="Title" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DepartmentId" class="form-label">Department <span class="text-danger">*</span></label>
+                    <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="FirstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                    <input asp-for="FirstName" class="form-control" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="LastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                    <input asp-for="LastName" class="form-control" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="HireDate" class="form-label">Hire Date <span class="text-danger">*</span></label>
+                    <input asp-for="HireDate" type="date" class="form-control" />
+                    <span asp-validation-for="HireDate" class="text-danger small"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">Description / Bio</label>
+                    <textarea asp-for="Description" class="form-control" rows="3" placeholder="Research interests, specializations, and academic background..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-light border px-4">Cancel</a>
+                <button type="submit" class="btn btn-gradient-teal px-4">
+                    <i class="bi bi-check-lg me-1"></i> Save Faculty
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,290 @@
+@model SIMS.Application.DTOs.ReportsViewModelDto
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "Reports & Analytics";
+    var deptLabels = JsonSerializer.Serialize(Model.DepartmentStats.Select(d => d.DepartmentName));
+    var deptStudents = JsonSerializer.Serialize(Model.DepartmentStats.Select(d => d.StudentCount));
+    var deptCourses = JsonSerializer.Serialize(Model.DepartmentStats.Select(d => d.CourseCount));
+
+    var statusLabels = JsonSerializer.Serialize(Model.StatusStats.Select(s => s.Status));
+    var statusCounts = JsonSerializer.Serialize(Model.StatusStats.Select(s => s.Count));
+
+    var courseLabels = JsonSerializer.Serialize(Model.CourseStats.Select(c => c.CourseCode));
+    var courseEnrollments = JsonSerializer.Serialize(Model.CourseStats.Select(c => c.EnrollmentCount));
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Reports &amp; Analytics</h1>
+        <p class="page-subtitle">Comprehensive academic performance, student distribution, and enrollment insights</p>
+    </div>
+    <button type="button" onclick="window.print()" class="btn btn-light border">
+        <i class="bi bi-printer me-1"></i> Print Report
+    </button>
+</div>
+
+<!-- Summary KPIs -->
+<div class="row g-4 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-purple">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Students</div>
+                    <div class="stat-card-value">@Model.TotalStudents</div>
+                    <small class="opacity-75">Across @Model.TotalDepartments departments</small>
+                </div>
+                <div class="stat-card-icon"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-blue">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Courses</div>
+                    <div class="stat-card-value">@Model.TotalCourses</div>
+                    <small class="opacity-75">@Model.TotalFaculties active faculty members</small>
+                </div>
+                <div class="stat-card-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="stat-card stat-card-teal">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="stat-card-label">Total Enrollments</div>
+                    <div class="stat-card-value">@Model.TotalEnrollments</div>
+                    <small class="opacity-75">Active, pending &amp; completed</small>
+                </div>
+                <div class="stat-card-icon"><i class="bi bi-card-checklist"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="saas-card saas-card-hover h-100 p-4 d-flex flex-column justify-content-between">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-uppercase text-muted fw-bold" style="font-size: 0.78rem; letter-spacing: 0.05em;">Avg Grade / Pass Rate</div>
+                    <div class="fw-extrabold text-dark mt-2" style="font-size: 2.2rem; line-height: 1.1;">@Model.AverageGrade</div>
+                    <small class="text-success fw-semibold"><i class="bi bi-check-circle-fill me-1"></i>@Model.PassRate% Pass Rate</small>
+                </div>
+                <div class="rounded-4 bg-success-subtle text-success d-flex align-items-center justify-content-center" style="width: 50px; height: 50px;">
+                    <i class="bi bi-graph-up-arrow fs-4"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Visual Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <div>
+                    <h5 class="fw-bold mb-0">Student Distribution by Department</h5>
+                    <small class="text-muted">Percentage share across departments</small>
+                </div>
+            </div>
+            <div class="saas-card-body">
+                <div style="height: 270px; position: relative;">
+                    <canvas id="reportDeptChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <div>
+                    <h5 class="fw-bold mb-0">Enrollments by Course</h5>
+                    <small class="text-muted">Course registration volume</small>
+                </div>
+            </div>
+            <div class="saas-card-body">
+                <div style="height: 270px; position: relative;">
+                    <canvas id="reportCourseChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <div>
+                    <h5 class="fw-bold mb-0">Enrollment Status</h5>
+                    <small class="text-muted">Active / Pending / Completed</small>
+                </div>
+            </div>
+            <div class="saas-card-body">
+                <div style="height: 200px; position: relative;">
+                    <canvas id="reportStatusChart"></canvas>
+                </div>
+                <div class="vstack gap-2 mt-3">
+                    @foreach (var s in Model.StatusStats)
+                    {
+                        var badgeClass = s.Status.ToLowerInvariant() switch
+                        {
+                            "completed" => "status-completed",
+                            "pending" => "status-pending",
+                            _ => "status-active"
+                        };
+                        <div class="d-flex justify-content-between align-items-center small">
+                            <span class="status-badge @badgeClass">@s.Status</span>
+                            <span class="fw-bold">@s.Count <span class="text-muted">(@s.Percentage%)</span></span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Tables -->
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0">Department Statistics</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Students</th>
+                            <th>Share</th>
+                            <th>Courses</th>
+                            <th>Faculties</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var d in Model.DepartmentStats)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="code-pill me-1">@d.DepartmentCode</span>
+                                    <span class="fw-semibold">@d.DepartmentName</span>
+                                </td>
+                                <td class="fw-bold">@d.StudentCount</td>
+                                <td>@d.Percentage%</td>
+                                <td>@d.CourseCount</td>
+                                <td>@d.FacultyCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0">Course Enrollment &amp; Performance</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Department</th>
+                            <th>Enrolled</th>
+                            <th>Avg Grade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.CourseStats)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="code-pill me-1">@c.CourseCode</span>
+                                    <span class="fw-semibold">@c.CourseTitle</span>
+                                </td>
+                                <td class="text-muted small">@c.DepartmentName</td>
+                                <td class="fw-bold">@c.EnrollmentCount</td>
+                                <td>
+                                    @if (c.AverageGrade.HasValue)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary px-2 py-1">@c.AverageGrade.Value</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">N/A</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            new Chart(document.getElementById("reportDeptChart"), {
+                type: "doughnut",
+                data: {
+                    labels: @Html.Raw(deptLabels),
+                    datasets: [{
+                        data: @Html.Raw(deptStudents),
+                        backgroundColor: ["#6366f1", "#0ea5e9", "#14b8a6", "#f59e0b"],
+                        borderWidth: 3,
+                        borderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "65%",
+                    plugins: { legend: { position: "bottom" } }
+                }
+            });
+
+            new Chart(document.getElementById("reportCourseChart"), {
+                type: "bar",
+                data: {
+                    labels: @Html.Raw(courseLabels),
+                    datasets: [{
+                        label: "Enrollments",
+                        data: @Html.Raw(courseEnrollments),
+                        backgroundColor: "#3b82f6",
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            new Chart(document.getElementById("reportStatusChart"), {
+                type: "doughnut",
+                data: {
+                    labels: @Html.Raw(statusLabels),
+                    datasets: [{
+                        data: @Html.Raw(statusCounts),
+                        backgroundColor: ["#16a34a", "#f97316", "#2563eb"],
+                        borderWidth: 3,
+                        borderColor: "#ffffff"
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+    </script>
+}

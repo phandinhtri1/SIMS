@@ -1,0 +1,63 @@
+@model SIMS.Application.DTOs.EnrollmentDto
+
+@{
+    ViewData["Title"] = "Enrollment Details";
+    var statusClass = Model.Status.ToLowerInvariant() switch
+    {
+        "completed" => "status-completed",
+        "pending" => "status-pending",
+        _ => "status-active"
+    };
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Enrollment Details</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Enrollments</a></li>
+                <li class="breadcrumb-item active">@Model.StudentCode / @Model.CourseCode</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-gradient-primary">
+            <i class="bi bi-pencil me-1"></i> Update Status / Grade
+        </a>
+        <a asp-action="Index" class="btn btn-light border">Back to List</a>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0">Record Summary</h5>
+        <span class="status-badge @statusClass">@Model.Status</span>
+    </div>
+    <div class="saas-card-body">
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="p-3 rounded-4 bg-light h-100">
+                    <div class="text-uppercase text-muted fw-bold small mb-2">Student Information</div>
+                    <h5 class="fw-bold mb-1">@Model.StudentName</h5>
+                    <div class="mb-2"><span class="code-pill">@Model.StudentCode</span></div>
+                    <div class="text-muted small mb-3">@Model.StudentEmail</div>
+                    <a href="/Students/Details/@Model.StudentId" class="btn btn-sm btn-outline-primary">View Student Profile</a>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="p-3 rounded-4 bg-light h-100">
+                    <div class="text-uppercase text-muted fw-bold small mb-2">Course &amp; Term Information</div>
+                    <h5 class="fw-bold mb-1">@Model.CourseTitle</h5>
+                    <div class="mb-2">
+                        <span class="code-pill me-1">@Model.CourseCode</span>
+                        <span class="badge bg-white text-dark border">@Model.Credits Credits</span>
+                    </div>
+                    <div class="text-muted small mb-1"><strong>Semester:</strong> @Model.SemesterName</div>
+                    <div class="text-muted small mb-1"><strong>Enrolled On:</strong> @Model.EnrollmentDate.ToString("MMM dd, yyyy")</div>
+                    <div class="text-muted small"><strong>Grade:</strong> @(Model.Grade.HasValue ? Model.Grade.Value.ToString("0.0") : "Not Graded")</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

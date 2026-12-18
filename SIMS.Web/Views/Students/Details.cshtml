@@ -1,0 +1,114 @@
+@model SIMS.Application.DTOs.StudentDetailDto
+
+@{
+    ViewData["Title"] = "Student Details";
+    var s = Model.Student;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Student Profile Details</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Students</a></li>
+                <li class="breadcrumb-item active">@s.StudentId</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-gradient-primary">
+            <i class="bi bi-pencil me-1"></i> Edit Student
+        </a>
+        <a asp-action="Index" class="btn btn-light border">Back to List</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="saas-card text-center p-4 h-100">
+            <div class="avatar-circle mx-auto mb-3" style="width: 76px; height: 76px; font-size: 1.6rem;">
+                @(string.IsNullOrEmpty(s.FullName) ? "ST" : s.FullName.Substring(0, Math.Min(2, s.FullName.Length)).ToUpperInvariant())
+            </div>
+            <h4 class="fw-bold mb-1">@s.FullName</h4>
+            <p class="text-muted small mb-2">@s.Email</p>
+            <div class="mb-3">
+                <span class="code-pill me-1">@s.StudentId</span>
+                <span class="dept-pill">@s.DepartmentName</span>
+            </div>
+            <hr />
+            <div class="vstack gap-2 text-start small">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Gender</span>
+                    <span class="fw-semibold">@s.Gender</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Birth Date</span>
+                    <span class="fw-semibold">@s.DateOfBirth.ToString("MMM dd, yyyy")</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Address</span>
+                    <span class="fw-semibold">@(string.IsNullOrWhiteSpace(s.Address) ? "N/A" : s.Address)</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted">Enrollment Date</span>
+                    <span class="fw-semibold">@s.EnrollmentDate.ToString("MMM dd, yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0">Course Enrollments (@Model.Enrollments.Count)</h5>
+                <a href="/Enrollments/Create" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg me-1"></i> Enroll in Course
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Course</th>
+                            <th>Semester</th>
+                            <th>Date</th>
+                            <th>Grade</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.Enrollments.Any())
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-5">This student has no course enrollments yet.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var e in Model.Enrollments)
+                            {
+                                var statusClass = e.Status.ToLowerInvariant() switch
+                                {
+                                    "completed" => "status-completed",
+                                    "pending" => "status-pending",
+                                    _ => "status-active"
+                                };
+                                <tr>
+                                    <td>
+                                        <span class="code-pill me-1">@e.CourseCode</span>
+                                        <span class="fw-semibold">@e.CourseTitle</span>
+                                    </td>
+                                    <td class="text-muted">@e.SemesterName</td>
+                                    <td class="text-muted small">@e.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                                    <td>@(e.Grade.HasValue ? e.Grade.Value.ToString("0.0") : "—")</td>
+                                    <td><span class="status-badge @statusClass">@e.Status</span></td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

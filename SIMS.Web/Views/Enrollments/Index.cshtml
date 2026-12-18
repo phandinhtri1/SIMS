@@ -1,0 +1,163 @@
+@model IEnumerable<SIMS.Application.DTOs.EnrollmentDto>
+
+@{
+    ViewData["Title"] = "Enrollments Management";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Enrollments Management</h1>
+        <p class="page-subtitle">Register students for courses, manage enrollment statuses, and track grades</p>
+    </div>
+    <a asp-action="Create" class="btn btn-gradient-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i> Register Student
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show rounded-4 border-0 shadow-xs mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Search & Filter -->
+<div class="saas-card mb-4">
+    <div class="saas-card-body py-3">
+        <form asp-action="Index" method="get" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Search Enrollments</label>
+                <input type="text" name="searchTerm" value="@ViewBag.SearchTerm" class="form-control" placeholder="Student name/ID or course code/title..." />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="Active" selected="@(selectedStatus == "Active")">Active</option>
+                    <option value="Pending" selected="@(selectedStatus == "Pending")">Pending</option>
+                    <option value="Completed" selected="@(selectedStatus == "Completed")">Completed</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Course</label>
+                <select name="courseId" class="form-select" asp-items="ViewBag.Courses">
+                    <option value="">All Courses</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-gradient-primary flex-grow-1">
+                    <i class="bi bi-funnel me-1"></i> Filter
+                </button>
+                <a asp-action="Index" class="btn btn-light border">Reset</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Enrollments Table -->
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0">Enrollment Records (@Model.Count())</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table saas-table align-middle">
+            <thead>
+                <tr>
+                    <th>Student</th>
+                    <th>Course</th>
+                    <th>Semester</th>
+                    <th>Enrollment Date</th>
+                    <th>Grade</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr><td colspan="7" class="text-center text-muted py-5">No enrollment records matched your criteria.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in Model)
+                    {
+                        var statusClass = item.Status.ToLowerInvariant() switch
+                        {
+                            "completed" => "status-completed",
+                            "pending" => "status-pending",
+                            _ => "status-active"
+                        };
+                        <tr>
+                            <td>
+                                <div class="fw-bold text-dark">@item.StudentName</div>
+                                <small class="text-muted">@item.StudentCode</small>
+                            </td>
+                            <td>
+                                <span class="code-pill me-1">@item.CourseCode</span>
+                                <span class="fw-semibold">@item.CourseTitle</span>
+                            </td>
+                            <td class="text-muted">@item.SemesterName</td>
+                            <td class="text-muted small">@item.EnrollmentDate.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                @if (item.Grade.HasValue)
+                                {
+                                    <span class="fw-bold text-primary">@item.Grade.Value.ToString("0.0")</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">—</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="dropdown">
+                                    <button class="btn btn-sm p-0 border-0 bg-transparent dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Click to change status">
+                                        <span class="status-badge @statusClass">@item.Status</span>
+                                    </button>
+                                    <ul class="dropdown-menu shadow border-0 rounded-3 p-1">
+                                        @foreach (var st in new[] { "Active", "Pending", "Completed" })
+                                        {
+                                            <li>
+                                                <form asp-action="UpdateStatus" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="id" value="@item.Id" />
+                                                    <input type="hidden" name="status" value="@st" />
+                                                    <button type="submit" class="dropdown-item rounded-2 small @(item.Status == st ? "active" : "")">@st</button>
+                                                </form>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-light border" title="View Details">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="Edit Status / Grade">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline js-delete-form"
+                                          data-confirm-message="Are you sure you want to remove the enrollment of '@item.StudentName' in '@item.CourseCode'?">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

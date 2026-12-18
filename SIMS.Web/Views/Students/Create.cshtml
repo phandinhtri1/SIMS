@@ -1,0 +1,94 @@
+@model SIMS.Application.DTOs.CreateStudentDto
+
+@{
+    ViewData["Title"] = "Add New Student";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Add New Student</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Students</a></li>
+                <li class="breadcrumb-item active">Create</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0"><i class="bi bi-person-plus text-primary me-2"></i>Student Registration Details</h5>
+    </div>
+    <div class="saas-card-body">
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 py-2 small" style="display:@(ViewData.ModelState.ErrorCount > 0 && ViewData.ModelState[string.Empty]?.Errors.Count > 0 ? "block" : "none")"></div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="StudentId" class="form-label">Student ID <span class="text-danger">*</span></label>
+                    <input asp-for="StudentId" class="form-control" placeholder="e.g. SE12346" />
+                    <span asp-validation-for="StudentId" class="text-danger small"></span>
+                    <div class="form-text">Portal account <code>[StudentID]@@sims.com</code> is created automatically if Email is left blank.</div>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="DepartmentId" class="form-label">Department <span class="text-danger">*</span></label>
+                    <select asp-for="DepartmentId" class="form-select" asp-items="ViewBag.Departments">
+                        <option value="">-- Select Department --</option>
+                    </select>
+                    <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                    <select asp-for="Gender" class="form-select">
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                        <option value="Other">Other</option>
+                    </select>
+                    <span asp-validation-for="Gender" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="FirstName" class="form-label">First Name <span class="text-danger">*</span></label>
+                    <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                    <span asp-validation-for="FirstName" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="LastName" class="form-label">Last Name <span class="text-danger">*</span></label>
+                    <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                    <span asp-validation-for="LastName" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="DateOfBirth" class="form-label">Birth Date <span class="text-danger">*</span></label>
+                    <input asp-for="DateOfBirth" type="date" class="form-control" />
+                    <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Email" class="form-label">Email (Optional)</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="Auto-generated if empty" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Address" class="form-label">Address</label>
+                    <input asp-for="Address" class="form-control" placeholder="City / Residence" />
+                    <span asp-validation-for="Address" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="btn btn-light border px-4">Cancel</a>
+                <button type="reset" class="btn btn-light border px-4">Reset</button>
+                <button type="submit" class="btn btn-gradient-primary px-4">
+                    <i class="bi bi-check-lg me-1"></i> Save Student
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

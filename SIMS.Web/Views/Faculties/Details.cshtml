@@ -1,0 +1,87 @@
+@model SIMS.Application.DTOs.FacultyDetailDto
+
+@{
+    ViewData["Title"] = "Faculty Details";
+    var f = Model.Faculty;
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Faculty Profile Details</h1>
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="/">Dashboard</a></li>
+                <li class="breadcrumb-item"><a asp-action="Index">Faculties</a></li>
+                <li class="breadcrumb-item active">@f.FacultyId</li>
+            </ol>
+        </nav>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-gradient-primary">
+            <i class="bi bi-pencil me-1"></i> Edit Faculty
+        </a>
+        <a asp-action="Index" class="btn btn-light border">Back to List</a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="saas-card text-center p-4 h-100">
+            <div class="avatar-circle mx-auto mb-3" style="width: 76px; height: 76px; font-size: 1.6rem; background: var(--grad-teal);">
+                @(string.IsNullOrEmpty(f.DisplayName) ? "FA" : f.DisplayName.Substring(0, Math.Min(2, f.DisplayName.Length)).ToUpperInvariant())
+            </div>
+            <h4 class="fw-bold mb-1">@f.FullName</h4>
+            <p class="text-muted small mb-2">@f.Email</p>
+            <div class="mb-3">
+                <span class="code-pill me-1">@f.FacultyId</span>
+                <span class="dept-pill">@f.DepartmentName</span>
+            </div>
+            <p class="text-secondary small text-start bg-light rounded-3 p-3">
+                @(string.IsNullOrWhiteSpace(f.Description) ? "No description available." : f.Description)
+            </p>
+            <hr />
+            <div class="d-flex justify-content-between small">
+                <span class="text-muted">Hire Date</span>
+                <span class="fw-semibold">@f.HireDate.ToString("MMM dd, yyyy")</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="saas-card h-100">
+            <div class="saas-card-header">
+                <h5 class="fw-bold mb-0">Assigned Courses (@Model.AssignedCourses.Count)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table saas-table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Course Title</th>
+                            <th>Department</th>
+                            <th>Credits</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (!Model.AssignedCourses.Any())
+                        {
+                            <tr><td colspan="4" class="text-center text-muted py-5">No courses currently assigned to this faculty member.</td></tr>
+                        }
+                        else
+                        {
+                            @foreach (var c in Model.AssignedCourses)
+                            {
+                                <tr>
+                                    <td><span class="code-pill">@c.Code</span></td>
+                                    <td class="fw-semibold">@c.Title</td>
+                                    <td><span class="dept-pill">@c.DepartmentName</span></td>
+                                    <td>@c.Credits</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

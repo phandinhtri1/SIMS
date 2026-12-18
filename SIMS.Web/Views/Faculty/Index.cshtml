@@ -1,0 +1,54 @@
+@model IEnumerable<SIMS.Domain.Entities.Course>
+
+@{
+    ViewData["Title"] = "Assigned Courses";
+}
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Assigned Courses &amp; Gradebook</h1>
+        <p class="page-subtitle">Select an assigned course to view enrolled students and enter final grades</p>
+    </div>
+</div>
+
+<div class="saas-card">
+    <div class="saas-card-header">
+        <h5 class="fw-bold mb-0"><i class="bi bi-easel2 text-primary me-2"></i>Assigned Courses List (@Model.Count())</h5>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="saas-card-body">
+            <div class="alert alert-info border-0 rounded-3 mb-0">You are not currently assigned to any courses.</div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table saas-table align-middle">
+                <thead>
+                    <tr>
+                        <th>Course Code</th>
+                        <th>Course Title</th>
+                        <th>Credits</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var course in Model)
+                    {
+                        <tr>
+                            <td><span class="code-pill">@course.Code</span></td>
+                            <td class="fw-bold text-dark">@course.Title</td>
+                            <td><span class="badge bg-light text-dark border rounded-pill px-3">@course.Credits Cr</span></td>
+                            <td class="text-end">
+                                <a asp-action="CourseGrades" asp-route-id="@course.Id" class="btn btn-sm btn-gradient-primary">
+                                    <i class="bi bi-pencil-square me-1"></i> Enter Grades
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
